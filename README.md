@@ -1,3 +1,11 @@
+# Kippo session review
+
+Use the [offline analyst report](analyst/README.md) for the new read-only session timeline. Run it locally against a reporting copy. This repository also contains the historical PHP application. Keep the repository outside the web root.
+
+## Archived upstream documentation
+
+The installation steps below describe the historical PHP application.
+
 Kippo-Graph
 ===========
 

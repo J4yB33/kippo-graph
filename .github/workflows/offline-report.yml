@@ -1,0 +1,28 @@
+name: Offline report
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: PYTHONPATH=analyst python3 -m unittest discover -s analyst/tests -v
+      - name: Run against a read-only MySQL fixture
+        shell: bash
+        run: |
+          set -eu
+          sudo systemctl start mysql
+          mysql -uroot -proot < analyst/tests/mysql.sql
+          umask 077
+          cfg="$RUNNER_TEMP/report.cnf"
+          printf '%s\n' '[client]' 'user=report_test' 'password=fixture-only' > "$cfg"
+          report="$RUNNER_TEMP/review.html"
+          python3 analyst/report.py --defaults-file "$cfg" --database review_test --start 2025-12-31 --end 2026-01-02 --output "$report"
+          grep -Fq '3 events across 1 sessions' "$report"
+          grep -Fq '&lt;b&gt;captured text&lt;/b&gt;' "$report"
+          if grep -Fq 'fixture-secret' "$report"; then exit 1; fi
+          if mysql --defaults-file="$cfg" -e 'SELECT password FROM review_test.auth'; then exit 1; fi

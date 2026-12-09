@@ -1,0 +1,12 @@
+CREATE DATABASE review_test;
+USE review_test;
+CREATE TABLE sessions (id VARCHAR(32) PRIMARY KEY, ip VARCHAR(45), starttime DATETIME);
+CREATE TABLE auth (session VARCHAR(32), timestamp DATETIME, success INT, username VARCHAR(255), password VARCHAR(255));
+CREATE TABLE input (session VARCHAR(32), timestamp DATETIME, input TEXT);
+INSERT INTO sessions VALUES ('s1','192.0.2.1','2025-12-31 23:59:59');
+INSERT INTO auth VALUES ('s1','2026-01-01 00:00:00',1,'test-user','fixture-secret');
+INSERT INTO input VALUES ('s1','2026-01-01 00:00:01','<b>captured text</b>');
+CREATE USER 'report_test'@'localhost' IDENTIFIED BY 'fixture-only';
+GRANT SELECT (id, ip, starttime) ON review_test.sessions TO 'report_test'@'localhost';
+GRANT SELECT (session, timestamp, success, username) ON review_test.auth TO 'report_test'@'localhost';
+GRANT SELECT (session, timestamp, input) ON review_test.input TO 'report_test'@'localhost';
